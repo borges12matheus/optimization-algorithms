@@ -1,0 +1,500 @@
+\documentclass[12pt,oneside,a4paper,english,brazil]{abntex2}
+\usepackage[alf]{abntex2cite}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{microtype}
+\usepackage[section]{placeins}
+\graphicspath{{figuras/lista02/}{figuras/}}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,
+  pdftitle={Relatório de Resolução da 2ª Lista de Otimização Clássica},
+  pdfauthor={Matheus da Silva Borges}}
+\sisetup{output-decimal-marker={.},group-minimum-digits=5}
+
+\titulo{Relatório de Resolução da 2ª Lista de Otimização Clássica}
+\autor{Matheus da Silva Borges}
+\local{Catalão -- GO}
+\data{2026}
+\instituicao{Universidade Federal de Catalão\\Instituto de Matemática e Tecnologia\\Programa de Pós-Graduação em Modelagem e Otimização}
+\tipotrabalho{Relatório acadêmico}
+\preambulo{Relatório apresentado à disciplina de Otimização Clássica do Programa de Pós-Graduação em Modelagem e Otimização da Universidade Federal de Catalão, como atividade avaliativa do segundo semestre de 2026.\\[0.5cm] Docente: Prof. Romes Antonio Borges.}
+\begin{document}
+
+\selectlanguage{brazil}
+\frenchspacing
+
+% CAPA PERSONALIZADA
+\hypersetup{pageanchor=false}
+\begin{capa}
+\begin{center}
+
+% Logomarcas conforme a lista original
+\begin{minipage}{0.45\textwidth}
+    \raggedright
+    \includegraphics[
+        height=2.2cm,
+        keepaspectratio
+    ]{mat-cac.jpg}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+    \raggedleft
+    \includegraphics[
+        height=2.2cm,
+        keepaspectratio
+    ]{ufcat.jpg}
+\end{minipage}
+
+\vspace{1.2cm}
+
+{\bfseries\large UNIVERSIDADE FEDERAL DE CATALÃO\par}
+\vspace{0.2cm}
+{\bfseries INSTITUTO DE MATEMÁTICA E TECNOLOGIA\par}
+\vspace{0.2cm}
+{\bfseries PROGRAMA DE PÓS-GRADUAÇÃO EM MODELAGEM E OTIMIZAÇÃO\par}
+
+\vfill
+
+{\large Matheus da Silva Borges\par}
+
+\vfill
+
+{\bfseries\Large
+RELATÓRIO DE RESOLUÇÃO DA\\
+2ª LISTA DE OTIMIZAÇÃO CLÁSSICA\par}
+
+\vfill
+
+{\large Catalão -- GO\par}
+{\large 2026\par}
+
+\end{center}
+\end{capa}
+\hypersetup{pageanchor=true}
+
+% FOLHA DE ROSTO
+\imprimirfolhaderosto*
+
+% SUMÁRIO
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+
+\cleardoublepage
+
+\newcommand{\figdupla}[6]{%
+  \begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[t]{.485\textwidth}
+      \centering\includegraphics[width=\linewidth]{#1}\caption{#2}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{.485\textwidth}
+      \centering\includegraphics[width=\linewidth]{#3}\caption{#4}
+    \end{subfigure}
+    \caption{#5}\label{#6}
+  \end{figure}%
+}
+\newcommand{\figsimples}[3]{%
+  \begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=.78\textwidth,height=.35\textheight,keepaspectratio]{#1}
+    \caption{#2}\label{#3}
+  \end{figure}%
+}
+
+\textual
+
+\chapter{Introdução}
+
+Este relatório resolve os oito exercícios da segunda lista de Otimização Clássica da Universidade Federal de Catalão \cite{borges2026lista}. Os dois primeiros desenvolvem, em aritmética exata, duas iterações de direções conjugadas e de Newton. Os seis seguintes comparam métodos determinísticos e estocásticos em funções quadráticas, na função de Rosenbrock e em problemas com restrições de igualdade e desigualdade.
+
+O estudo compara a solução final com uma referência obtida a partir da função objetivo e, nos problemas restritos, das equações de viabilidade. As tabelas registram precisão, número de passos e avaliações da função. As curvas de nível mostram a geometria do problema e as curvas de convergência registram o progresso dos métodos. Nos exercícios 6 a 8, a análise de viabilidade também permite interpretar valores da função obtidos em pontos que ainda apresentam resíduos de restrição.
+
+\chapter{Revisão bibliográfica}
+
+\section{Métodos de otimização irrestrita}
+
+Os métodos de busca linear seguem a atualização $x^{(k+1)}=x^{(k)}+\alpha_k d_k$. A direção $d_k$ define o problema escalar $\phi_k(\alpha)=f(x^{(k)}+\alpha d_k)$. As buscas numéricas empregadas aqui usam a seção áurea, que contrai o intervalo da busca ao comparar dois valores internos e permite reaproveitar uma dessas avaliações. Na versão adaptativa, primeiro se delimita um intervalo de busca pela investigação de passos descendentes. A execução de Powell nos problemas restritos admite passos de ambos os sinais \cite{nocedal2006}.
+
+A máxima descida toma $d_k=-g_k$, com $g_k=\nabla f(x^{(k)})$. Sua direção exige apenas derivadas de primeira ordem. Em vales alongados, a busca pode alternar entre regiões opostas do vale e avançar lentamente. Para uma quadrática com Hessiana $H$ definida positiva, a conjugação $d_i^\top H d_j=0$ para $i\ne j$ permite minimizar em direções sucessivas sem desfazer os ganhos nas direções anteriores. Com buscas exatas, o gradiente conjugado termina em até $n$ passos em aritmética exata. Nos casos não quadráticos da lista foi usada a atualização de Fletcher--Reeves,
+\[
+d_0=-g_0,\qquad d_k=-g_k+\frac{g_k^\top g_k}{g_{k-1}^\top g_{k-1}}d_{k-1}.
+\]
+A garantia de terminação em $n$ passos exige a estrutura quadrática e a busca exata. O método de Powell também trabalha com um conjunto de direções, inicialmente coordenadas, e introduz o deslocamento normalizado do ciclo como nova direção. Suas buscas usam avaliações da função e dispensam o cálculo do gradiente \cite{nocedal2006}.
+
+Newton obtém a direção resolvendo $H_f(x^{(k)})d_k=-g_k$. Perto de um minimizador com Hessiana definida positiva e suficientemente regular, o uso de passos unitários pode produzir convergência quadrática. DFP e BFGS aproximam a inversa da Hessiana por uma matriz $M_k$, com $M_0=I$ e direção $-M_k g_k$. Para $s_k=x^{(k+1)}-x^{(k)}$ e $y_k=g_{k+1}-g_k$, as atualizações implementadas são
+\begin{align*}
+M_{k+1}^{\mathrm{DFP}} &=
+ M_k+\frac{s_k s_k^\top}{s_k^\top y_k}
+     -\frac{M_k y_k y_k^\top M_k}{y_k^\top M_k y_k},\\
+M_{k+1}^{\mathrm{BFGS}} &=
+ (I-\rho_k s_k y_k^\top)M_k(I-\rho_k y_k s_k^\top)+\rho_k s_k s_k^\top,
+ \qquad \rho_k=(s_k^\top y_k)^{-1}.
+\end{align*}
+O código atualiza a matriz quando $s_k^\top y_k>0$ e $y_k^\top M_k y_k>0$. Taxas superlineares de métodos quase-Newton requerem hipóteses sobre a função e as buscas lineares. Nesta lista, a comparação de velocidade é empírica \cite{nocedal2006}.
+
+\section{Métodos estocásticos}
+
+A busca aleatória amostra uniformemente uma caixa e mantém o melhor candidato avaliado. Já o recozimento simulado perturba o ponto corrente, preserva o melhor ponto visitado e pode aceitar um aumento $\Delta f$ com probabilidade $\exp(-\Delta f/T)$. A temperatura diminui geometricamente, reduzindo a amplitude da perturbação e a aceitação de pioras \cite{kirkpatrick1983}.
+
+O algoritmo genético usado na lista codifica as variáveis em bits, seleciona por roleta, cruza pares em um ponto e aplica mutação por inversão de bits. A colônia artificial de abelhas alterna a exploração local pelas operárias, a escolha de fontes por observadoras e a substituição de fontes estagnadas por exploradoras. A colônia de vagalumes move candidatos na direção de outros com melhor objetivo, com atração decrescente com a distância e perturbação aleatória. Os três métodos mantêm o melhor ponto encontrado, de modo que o histórico pode apresentar platôs enquanto a população continua mudando \cite{holland1992,karaboga2007,yang2009}.
+
+\section{Tratamento de restrições}
+
+Adota-se $h_j(x)=0$ para igualdades e $g_i(x)\leq0$ para desigualdades. A penalidade exterior usa
+\[
+ \Phi_r(x)=f(x)+r\left[\sum_j h_j(x)^2+\sum_i[g_i(x)]_+^2\right],
+ \qquad [a]_+=\max(0,a).
+\]
+O aumento de $r$ força a redução dos resíduos, embora possa tornar os subproblemas mal condicionados. No método interior, a barreira $-1/g_i$ mantém as desigualdades estritamente satisfeitas. O peso $s$ da barreira diminui enquanto $r$ cresce para penalizar as igualdades. A versão estendida troca a barreira pelo prolongamento linear $(g_i-2\delta)/\delta^2$ para $g_i>\delta$, com $\delta=-s^{0.4}$. Esse prolongamento preserva o valor e a derivada da barreira em $g_i=\delta$ e permite avaliar pontos fora do interior \cite{nocedal2006,bertsekas1999}.
+
+No lagrangeano aumentado utilizado, o vetor $v$ reúne $\max(g_i,-\lambda_i/(2r))$ para as desigualdades e $h_j$ para as igualdades. Minimiza-se $f+\lambda^\top v+r\|v\|_2^2$ e atualiza-se $\lambda\gets\lambda+2rv$, com multiplicadores das desigualdades mantidos não negativos. O termo linear permite ajustar os multiplicadores sem aumentar $r$ indefinidamente. Os métodos estocásticos com penalidade fixa, exceto a busca exterior do exercício 6, usam $f+5\bigl(\sum_j|h_j|+\sum_i[g_i]_+\bigr)$.
+
+\chapter{Procedimento experimental}
+
+Os experimentos foram reexecutados em Python 3.10.20, com NumPy 2.2.6, pandas 2.3.3 e Matplotlib 3.10.9. A semente é 42, com variação $42+q$ na busca aleatória restrita a partir da etapa $q=0$. Cada configuração tem uma execução.
+
+As tabelas apresentam o ponto final, o valor da função original, o erro absoluto $E_f=|f(x)-f^*|$, as iterações registradas e o número de avaliações da função objetivo. Uma iteração pode ser um movimento, ciclo, amostra ou geração. Nos problemas com etapas externas, somam-se os passos internos e preserva-se o ponto inicial do primeiro histórico. A contagem de avaliações inclui buscas lineares e diferenças finitas. O custo é comparado em avaliações e iterações.
+
+Nas tabelas, PE indica penalidade exterior, BI indica barreira interior, BIE indica barreira interior estendida e LA indica lagrangeano aumentado. Os gráficos de convergência representam $E_f$ em escala logarítmica. Para exibir zeros na escala logarítmica, o gráfico aplica um piso de $10^{-16}$ aos valores plotados. Para os métodos populacionais, a trajetória corresponde ao melhor ponto registrado por geração ou ciclo. Para o recozimento, corresponde ao melhor ponto visitado até cada iteração.
+
+Nos exercícios restritos, a viabilidade é avaliada em coordenadas originais por $r_h=\max_j|h_j|$ e $r_g=\max_i[g_i]_+$. Conta-se cada restrição com resíduo maior que $10^{-4}$ no ponto final. Também se conta cada ponto registrado no histórico com $\max(r_h,r_g)>10^{-4}$. Essas verificações incidem sobre os iterados registrados, inclusive o inicial, e os gráficos mostram o maior resíduo em cada ponto. Um valor de $f$ ligeiramente abaixo de $f^*$ pode ocorrer quando o resíduo de igualdade é pequeno e diferente de zero.
+
+Nos subproblemas restritos, os gradientes numéricos usam diferenças centrais com passo $10^{-6}$ e as Hessianas numéricas, quando necessárias, passo $10^{-4}$. O limite interno de Newton é de 60 iterações, com parada por $\|\nabla\Phi\|_2<10^{-6}$. Powell usa até 80 ciclos por etapa e deslocamento inferior a $10^{-7}$ no ciclo de direções. Máxima descida, DFP, BFGS e Fletcher--Reeves usam $\|\nabla\Phi\|_2<10^{-6}$, com limites internos indicados em cada exercício. A seção áurea adaptativa usa tolerância $10^{-11}$ para o intervalo escalar.
+
+As etapas externas são interrompidas por limite de iterações ou quando a variação absoluta do pseudo-objetivo registrado e a norma dos resíduos $\sqrt{\sum h_j^2+\sum[g_i]_+^2}$ ficam abaixo da tolerância. A barreira também exige $s$ inferior à tolerância e o lagrangeano aumentado exige $\|v\|_2$ abaixo dela. As tolerâncias são $10^{-4}$ para a penalidade exterior, $10^{-5}$ para a interior e a interior estendida, e $10^{-6}$ para o lagrangeano aumentado. A barreira começa com $r=2$ e $s=0.5$, atualizados por fatores 3 e $0.3$, respectivamente. O lagrangeano aumentado começa com $\lambda=0$ e $r=1$, cresce por um fator 3 e limita $r$ a 100.
+
+\chapter{Resolução comentada dos exercícios}
+
+\section{Exercício 1 -- Duas iterações de direções conjugadas}
+
+Para $f(x_1,x_2)=\tfrac12 x_1^2+x_2^2+x_1x_2$ e $x^{(0)}=(2,1)^\top$,
+\[
+f(x)=\tfrac12x^\top Hx,\qquad
+H=\begin{pmatrix}1&1\\1&2\end{pmatrix},\qquad
+g(x)=Hx.
+\]
+Os menores principais de $H$ são $1$ e $1$. A Hessiana é definida positiva e o único ponto estacionário, $x^*=(0,0)^\top$, é o mínimo global. Para a busca exata,
+\[
+\frac{d}{d\alpha}f(x^{(k)}+\alpha d_k)
+=g_k^\top d_k+\alpha d_k^\top H d_k=0
+\quad\Longrightarrow\quad
+\alpha_k=-\frac{g_k^\top d_k}{d_k^\top H d_k}.
+\]
+
+\noindent\textbf{Primeira iteração.}
+$g_0=(3,4)^\top$, $d_0=(-3,-4)^\top$ e $Hd_0=(-7,-11)^\top$. Logo,
+\[
+ \alpha_0=\frac{25}{21+44}=\frac5{13},\qquad
+ x^{(1)}=\binom{2}{1}+\frac5{13}\binom{-3}{-4}
+       =\binom{11/13}{-7/13},\qquad
+ f(x^{(1)})=\frac5{26}.
+\]
+
+\noindent\textbf{Segunda iteração.}
+$g_1=(4,-3)^\top/13$ e $\beta_1=\bigl(25/169\bigr)/25=1/169$. Portanto,
+\begin{align*}
+d_1&=-g_1+\beta_1d_0=\frac1{169}\binom{-55}{35},
+\qquad Hd_1=\frac1{169}\binom{-20}{15},\\
+d_0^\top H d_1&=\frac{60-60}{169}=0,\\
+\alpha_1&=\frac{325/(13\cdot169)}{1625/169^2}=\frac{13}{5}.
+\end{align*}
+Assim, $x^{(2)}=(11/13,-7/13)^\top+(13/5)d_1=(0,0)^\top$ e $f(x^{(2)})=0$. O objetivo decresce de $5$ para $5/26$ e depois para zero. Na Figura~\ref{fig:q1}, os contornos elípticos se fecham no ponto obtido na segunda iteração.
+
+\figdupla{questao_1_nivel}{Curvas de nível.}{questao_1_superficie}{Superfície.}{Função quadrática e pontos das duas iterações de direções conjugadas.}{fig:q1}
+
+\section{Exercício 2 -- Duas iterações do método de Newton}
+
+Para $f(x,y)=x^3-3x+y^3-3y$, as derivadas são
+\[
+\nabla f(x,y)=\binom{3x^2-3}{3y^2-3},\qquad
+H_f(x,y)=\begin{pmatrix}6x&0\\0&6y\end{pmatrix}.
+\]
+Com início em $(2,2)$, as componentes permanecem iguais em todo passo unitário. Denotando a coordenada comum por $t_k$, segue de $H_fd_k=-\nabla f$ que
+\[
+ d_{k,x}=d_{k,y}=-\frac{3t_k^2-3}{6t_k},\qquad
+ t_{k+1}=t_k-\frac{t_k^2-1}{2t_k}=\frac{t_k^2+1}{2t_k}.
+\]
+Na primeira iteração, $\nabla f(2,2)=(9,9)^\top$ e $H_f(2,2)=12I$. Portanto, $d_0=(-3/4,-3/4)^\top$ e $(x^{(1)},y^{(1)})=(5/4,5/4)$. Na segunda, cada componente do gradiente vale $27/16$ e a diagonal da Hessiana é $15/2$. Assim, $d_1=(-9/40,-9/40)^\top$ e
+\[
+ (x^{(2)},y^{(2)})=(5/4,5/4)-(9/40,9/40)=(41/40,41/40).
+\]
+Os valores de $f$ são $4$, $-115/32$ e $-3.99621875$, respectivamente. O ponto estacionário $(1,1)$ tem Hessiana $6I$ e é mínimo local estrito, com $f=-4$. A identidade $t_{k+1}-1=(t_k-1)^2/(2t_k)$ descreve a redução quadrática do erro nessa trajetória. A função é ilimitada inferiormente em $\mathbb R^2$, pois $f(x,1)=x^3-3x-2\to-\infty$ quando $x\to-\infty$. A Figura~\ref{fig:q2} mostra a vizinhança do mínimo local e os iterados na diagonal.
+
+\figdupla{questao_2_nivel}{Curvas de nível.}{questao_2_superficie}{Superfície.}{Função cúbica na região percorrida pelo método de Newton.}{fig:q2}
+
+\section{Exercício 3 -- Quadrática bidimensional}
+
+A função $f(x,y)=(x-1)^2+2(y+2)^2+xy$ tem gradiente $(2(x-1)+y,\,4(y+2)+x)^\top$ e Hessiana
+$\left(\begin{smallmatrix}2&1\\1&4\end{smallmatrix}\right)$, definida positiva pelos menores $2$ e $7$. Das equações $2x+y=2$ e $x+4y=-8$, obtém-se $(x^*,y^*)=(16/7,-18/7)$ e $f^*=-25/7$.
+
+Os quatro métodos partem de $(-10,10)$, com $f=309$. A busca aleatória usa $10\,000$ amostras uniformes em $[-10,10]^2$. Powell e máxima descida têm limite de 100 ciclos ou iterações e usam tolerância $10^{-6}$ no deslocamento ou na norma do gradiente, respectivamente. Nas buscas escalares, Powell usa $[-10,10]$ e a máxima descida usa $[0,1]$, com $n=50$ e tolerância $10^{-6}$ no intervalo. O recozimento usa a mesma caixa da busca aleatória, $T_0=10$, fator de resfriamento $0.99$, temperatura mínima $10^{-8}$ e limite de $5\,000$ propostas. O critério térmico foi atingido após $2\,062$ propostas.
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{3pt}
+\caption{Resultados numéricos do exercício 3.}\label{tab:q3}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Método & $x_1$ & $x_2$ & $f(x)$ & $E_f$ & Iter. & Aval. \\
+\midrule
+Powell & \num{2.2857142} & \num{-2.5714286} & \num{-3.57142857} & \num{4.88e-15} & \num{3} & \num{300} \\
+Máxima descida & \num{2.2857139} & \num{-2.5714285} & \num{-3.57142857} & \num{1.72e-13} & \num{23} & \num{737} \\
+Busca aleatória & \num{2.2631091} & \num{-2.5703698} & \num{-3.57093927} & \num{4.89e-04} & \num{10000} & \num{10001} \\
+Recozimento & \num{2.2932312} & \num{-2.5491980} & \num{-3.57021657} & \num{1.21e-03} & \num{2062} & \num{2063} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Deslocamentos entre pontos registrados no exercício 3.}\label{tab:q3passos}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Método & $\|x^{(1)}-x^{(0)}\|_2$ & $\|x^{(2)}-x^{(1)}\|_2$ & Último deslocamento \\
+\midrule
+Busca aleatória & \num{19.11926} & 0 & 0 \\
+Powell & \num{14.97495} & \num{4.58909} & \num{1.918e-07} \\
+Máxima descida & \num{12.28288} & \num{6.20880} & \num{6.380e-07} \\
+Recozimento & \num{8.92432} & \num{3.88642} & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A Tabela~\ref{tab:q3passos} mostra os dois primeiros deslocamentos registrados e o último. Para Powell, o deslocamento é entre extremos de ciclos, que agregam buscas em várias direções. Para busca aleatória e recozimento, ele mede a mudança do melhor ponto registrado. O passo nulo ao final indica que o melhor ponto ficou estável naquele intervalo, mesmo com novas avaliações.
+
+Powell obteve a menor discrepância em $f$ com três ciclos e 300 avaliações (Tabela~\ref{tab:q3}). Seu segundo ciclo já chegou à vizinhança do mínimo. A máxima descida também atingiu precisão elevada, mas precisou de 23 iterações e 737 avaliações. Entre os estocásticos, a busca aleatória deu menor erro final, enquanto o recozimento chegou a uma aproximação da mesma ordem com cerca de um quinto das avaliações. Os platôs na Figura~\ref{fig:q3} correspondem a períodos sem melhora do melhor valor registrado. As curvas de nível mostram o vale elíptico e a concentração dos pontos finais perto do ótimo.
+
+\figdupla{questao_3_nivel}{Curvas de nível.}{questao_3_convergencia}{Erro no objetivo.}{Curvas de nível com os pontos finais e evolução dos quatro métodos.}{fig:q3}
+
+\section{Exercício 4 -- Função de Rosenbrock}
+
+Para $f(x,y)=100(y-x^2)^2+(1-x)^2$, os dois quadrados se anulam apenas em $(1,1)$, onde $f^*=0$. O gradiente empregado é
+\[
+ \nabla f(x,y)=\binom{-400x(y-x^2)+2(x-1)}{200(y-x^2)}.
+\]
+Fletcher--Reeves, DFP e BFGS partem de $(-1.2;1)$, com $f=24.2$. Os três usam seção áurea em $[0,1]$ com $n=50$ e tolerância $10^{-8}$ nessa busca. O limite de 100 iterações foi suficiente para os três atingirem $\|\nabla f\|_2<10^{-6}$. O algoritmo genético começa com 100 indivíduos em $[-1,1]^2$, usa 24 bits por variável, probabilidades de cruzamento e mutação de $0.80$ e $0.02$ e encerra após $1\,000$ gerações. Nessa caixa o ótimo está no vértice superior.
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{3pt}
+\caption{Resultados numéricos do exercício 4.}\label{tab:q4}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Método & $x_1$ & $x_2$ & $f(x)$ & $\|\nabla f\|_2$ & Iter. & Aval. \\
+\midrule
+BFGS & \num{1.00000000} & \num{1.00000000} & \num{1.027e-18} & \num{2.15e-08} & \num{17} & \num{715} \\
+DFP & \num{1.00000005} & \num{1.00000010} & \num{2.599e-15} & \num{4.33e-07} & \num{16} & \num{673} \\
+Fletcher--Reeves & \num{0.99999968} & \num{0.99999935} & \num{1.055e-13} & \num{4.79e-07} & \num{28} & \num{1177} \\
+Genético & \num{0.96761048} & \num{0.93752312} & \num{1.206e-03} & \num{6.04e-01} & \num{1000} & \num{100100} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na Tabela~\ref{tab:q4}, DFP teve o menor custo (673 avaliações em 16 passos). BFGS usou um passo a mais e terminou com menores valores de $f$ e de $\|\nabla f\|_2$. Fletcher--Reeves também satisfez a tolerância, mas levou 28 iterações. As atualizações de métrica ajudaram a progredir ao longo do vale estreito mostrado na Figura~\ref{fig:q4a}. A Figura~\ref{fig:q4b} mostra a evolução da norma do gradiente, que pode crescer transitoriamente mesmo quando $f$ diminui. O genético terminou com $f\approx 0.001206$ e norma do gradiente próxima de $0.604$, avaliada sobre o melhor indivíduo registrado em cada geração. Seu resultado depende da caixa, da população inicial e do orçamento adotado. O experimento com um ponto inicial e uma semente permite comparar rapidez observada. Um estudo de robustez exigiria variação dessas condições.
+
+\figdupla{questao_4_nivel}{Curvas de nível.}{questao_4_convergencia}{Erro no objetivo.}{Curvas de nível com os pontos finais e convergência na função de Rosenbrock.}{fig:q4a}
+\figsimples{questao_4_gradiente}{Norma do gradiente de Rosenbrock nos pontos registrados por iteração ou geração.}{fig:q4b}
+
+\section{Exercício 5 -- Quadrática em três variáveis}
+
+A função é $f(x)=x_1^2+2x_2^2+3x_3^2-x_1x_2+x_2x_3-x_1$. Seu gradiente e sua Hessiana são
+\[
+ \nabla f(x)=\begin{pmatrix}2x_1-x_2-1\\4x_2-x_1+x_3\\6x_3+x_2\end{pmatrix},\qquad
+ H=\begin{pmatrix}2&-1&0\\-1&4&1\\0&1&6\end{pmatrix}.
+\]
+Os menores principais $2$, $7$ e $40$ mostram que $H$ é definida positiva. Resolver $Hx=(1,0,0)^\top$ dá $x^*=(23/40,3/20,-1/40)^\top$. Como $f=\tfrac12 x^\top Hx-x_1$, tem-se $f^*=-23/80=-0.2875$.
+
+Newton, máxima descida e busca aleatória usam $(0,0,0)$ como ponto inicial. Os dois métodos com derivadas usam seção áurea em $[0,1]$ com $n=50$ e tolerância $10^{-8}$, além de parada por norma do gradiente inferior a $10^{-6}$ ou por limite de 100 iterações. A busca aleatória faz $10\,000$ amostragens em $[0,5]^2\times[-5,0]$. A colônia de abelhas inicializa 30 fontes em $[-5,5]^3$, usa 50 tentativas sem melhora como limite de abandono de uma fonte e encerra após 200 ciclos.
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{3pt}
+\caption{Resultados numéricos do exercício 5.}\label{tab:q5}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Método & $x_1$ & $x_2$ & $x_3$ & $f(x)$ & $E_f$ & Iter. & Aval. \\
+\midrule
+Newton & \num{0.575000} & \num{0.150000} & \num{-0.025000} & \num{-0.28750000} & \num{5.55e-17} & \num{1} & \num{43} \\
+Abelhas & \num{0.575000} & \num{0.150000} & \num{-0.025000} & \num{-0.28750000} & \num{1.11e-16} & \num{200} & \num{12045} \\
+Máxima descida & \num{0.575000} & \num{0.150000} & \num{-0.025000} & \num{-0.28750000} & \num{1.40e-13} & \num{27} & \num{1135} \\
+Busca aleatória & \num{0.597750} & \num{0.279839} & \num{-0.068588} & \num{-0.25617974} & \num{3.13e-02} & \num{10000} & \num{10001} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Como $\nabla f(x)=H(x-x^*)$, a direção exata de Newton é $x^*-x$. Neste ensaio, o passo numérico ficou suficientemente próximo de 1 para satisfazer a tolerância após uma iteração (Tabela~\ref{tab:q5}). A máxima descida, que dispensa a Hessiana, fez 27 passos. A colônia de abelhas atingiu erro em $f$ próximo do arredondamento de máquina, com $12\,045$ avaliações. A busca aleatória é simples e dispensa derivadas, mas, diante do volume da caixa em três dimensões, encontrou um ponto mais distante, com erro no objetivo de cerca de $0.0313$. As Figuras~\ref{fig:q5a} e~\ref{fig:q5b} ilustram a diferença entre os históricos e entre os custos necessários para obter alta precisão.
+
+\figdupla{questao_5_nivel}{Corte em $x_3=x_3^*$.}{questao_5_trajetoria_3d}{Trajetórias em três variáveis.}{Curvas de nível em um corte e trajetórias no espaço de decisão.}{fig:q5a}
+\figsimples{questao_5_convergencia}{Erro no objetivo da quadrática tridimensional por iteração.}{fig:q5b}
+
+\section{Exercício 6 -- Igualdade linear e não negatividade}
+
+O problema minimiza $(x_1-1)^2+(x_2+1)^2$ com $h=x_1+2x_2-4=0$, $g_1=-x_1\leq0$ e $g_2=-x_2\leq0$. Eliminando $x_2=(4-x_1)/2$, a região viável é parametrizada por $t=x_1\in[0,4]$ e
+\[
+ f\left(t,\frac{4-t}{2}\right)=(t-1)^2+(3-t/2)^2
+   =5+\frac{5}{4}(t-2)^2 .
+\]
+Segue que $x^*=(2,1)^\top$ e $f^*=5$. O ponto informado no enunciado é correto. A substituição direta dá $f(2,1)=1+4=5$, enquanto o valor impresso é 2 \cite{borges2026lista}.
+
+A busca aleatória com penalidade exterior usa $r_0=2$, crescimento por fator 3, até 14 etapas e $1\,500$ amostras por etapa. Usa $t=x_1$ e $u=h(x)$ em uma caixa centrada no incumbente, com semilarguras $2(0.65)^q$ e $|u|+0.6(0.36)^q$, recortada por $[0,4]\times[-2,2]$. Powell usa penalidade interior com até 15 etapas e coordenadas $(x_1,10h)$, permitindo variar o resíduo. Newton usa lagrangeano aumentado com até 15 etapas em coordenadas originais. Os três recebem $(1,1)$, ponto estritamente interior para as desigualdades. O genético aplica penalidade $L^1$ em coordenadas $(t,u)$ com caixa $[0,4]\times[-1,1]$, população de 80, 18 bits por coordenada, cruzamento de $0.85$, mutação de $0.025$ e 600 gerações.
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{3pt}
+\caption{Resultados numéricos do exercício 6.}\label{tab:q6}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Método & $x_1$ & $x_2$ & $f(x)$ & $E_f$ & Iter. & Aval. \\
+\midrule
+Newton + LA & \num{2.0000000} & \num{1.0000000} & \num{4.99999996} & \num{4.30e-08} & \num{5} & \num{412} \\
+Powell + BI & \num{1.9999946} & \num{0.9999984} & \num{4.99998307} & \num{1.69e-05} & \num{34} & \num{6818} \\
+Busca aleatória + PE & \num{1.9997092} & \num{1.0001310} & \num{4.99994239} & \num{5.76e-05} & \num{15000} & \num{15032} \\
+Genético + $L^1$ & \num{1.9930038} & \num{1.0035114} & \num{5.00011468} & \num{1.15e-04} & \num{600} & \num{48080} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Viabilidade final e no histórico com tolerância de $10^{-4}$ no exercício 6.}\label{tab:r6}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Método & Etapas & $r_h$ & $r_g$ & Restrições violadas & Iterados inviáveis \\
+\midrule
+Newton + LA & \num{5} & \num{2.15e-08} & 0 & 0 & \num{4} \\
+Powell + BI & \num{11} & \num{8.47e-06} & 0 & 0 & \num{29} \\
+Busca aleatória + PE & \num{10} & \num{2.89e-05} & 0 & 0 & \num{11983} \\
+Genético + $L^1$ & 0 & \num{2.67e-05} & 0 & 0 & \num{116} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Newton chegou mais perto da referência em $f$ e na igualdade, com 412 avaliações e cinco etapas. Powell apresentou resíduo de igualdade menor que $10^{-5}$ e preservou as desigualdades pela barreira. A busca aleatória teve $11\,983$ pontos registrados com resíduo acima da tolerância e terminou com igualdade satisfeita na precisão adotada. O genético consumiu mais avaliações e ficou mais distante em coordenadas. As Tabelas~\ref{tab:q6} e~\ref{tab:r6} mostram que os quatro retornos passaram na verificação final a $10^{-4}$. A reta viável e o maior resíduo por iteração aparecem nas Figuras~\ref{fig:q6a} e~\ref{fig:q6b}.
+
+\figdupla{questao_6_nivel}{Curvas de nível e fronteiras.}{questao_6_convergencia}{Erro no objetivo.}{Geometria e convergência do problema com igualdade linear.}{fig:q6a}
+\figsimples{questao_6_viabilidade}{Maior resíduo de restrição por iteração registrada no exercício 6.}{fig:q6b}
+
+\section{Exercício 7 -- Igualdade afim e desigualdade quadrática}
+
+Minimiza-se $f(x)=x_1^2+3x_2^2+2x_3^2-x_1x_2+x_2x_3-x_1$ sob $h=x_1+x_2+x_3-1=0$ e $g=x_1^2+x_2^2-2\leq0$. Com $t=x_1$, $v=x_2$ e $x_3=1-t-v$, o objetivo reduzido é
+\[
+ \psi(t,v)=3t^2+4v^2+2tv-5t-3v+2 .
+\]
+A matriz Hessiana reduzida tem menores principais $6$ e $44$. Resolver $6t+2v=5$ e $2t+8v=3$ dá $(t,v)=(17/22,4/22)$ e $x_3=1/22$. O ponto satisfaz estritamente a desigualdade, pois $g=(289+16)/484-2=-663/484$. Logo, $x^*=(17,4,1)^\top/22$ é o mínimo global restrito e $f^*=-9/44\approx -0.20454545$. O ponto aproximado do enunciado $(0.62;0.46;-0.08)$ é viável, mas a função impressa vale $0.09$ nesse ponto \cite{borges2026lista}.
+
+A máxima descida com penalidade exterior usa até 250 passos internos, $r_0=2$, fator 2 de crescimento e até 16 etapas externas. DFP com interior estendida e Fletcher--Reeves com lagrangeano aumentado usam até 120 passos internos e 15 etapas externas. Os três partem de $(0,0,0)$. A descida e a colônia de vagalumes usam $(t,v,u)=(x_1,x_2,10h)$, com $x_3=1-t-v+u/10$. A colônia aplica $L^1$, usa 25 vagalumes e 350 gerações em $[-1.5;1.5]^2\times[-5,5]$, com atração de referência $\beta_0=1$, sensibilidade $\gamma=1$ e perturbação inicial $0.2$ que decai por fator $0.97$.
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{3pt}
+\caption{Resultados numéricos do exercício 7.}\label{tab:q7}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Método & $x_1$ & $x_2$ & $x_3$ & $f(x)$ & $E_f$ & Iter. & Aval. \\
+\midrule
+Fletcher--Reeves + LA & \num{0.772727} & \num{0.181818} & \num{0.045455} & \num{-0.20454549} & \num{3.16e-08} & \num{19} & \num{1299} \\
+Vagalumes + $L^1$ & \num{0.772825} & \num{0.181740} & \num{0.045435} & \num{-0.20454541} & \num{4.04e-08} & \num{350} & \num{71689} \\
+DFP + BIE & \num{0.772726} & \num{0.181818} & \num{0.045455} & \num{-0.20454601} & \num{5.60e-07} & \num{274} & \num{17488} \\
+Máxima descida + PE & \num{0.772675} & \num{0.181798} & \num{0.045438} & \num{-0.20457773} & \num{3.23e-05} & \num{999} & \num{67115} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Viabilidade final e no histórico com tolerância de $10^{-4}$ no exercício 7.}\label{tab:r7}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Método & Etapas & $r_h$ & $r_g$ & Restrições violadas & Iterados inviáveis \\
+\midrule
+Fletcher--Reeves + LA & \num{5} & \num{8.70e-08} & 0 & 0 & \num{11} \\
+Vagalumes + $L^1$ & 0 & \num{6.36e-09} & 0 & 0 & \num{39} \\
+DFP + BIE & \num{11} & \num{1.54e-06} & 0 & 0 & \num{29} \\
+Máxima descida + PE & \num{11} & \num{8.88e-05} & 0 & 0 & \num{988} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fletcher--Reeves com lagrangeano aumentado teve o menor erro de ponto (cerca de $5.6\times10^{-8}$) e o menor número de avaliações. DFP com barreira estendida ficou próximo da referência, mas precisou de 11 etapas e 274 passos internos. A descida exterior gastou 999 passos e teve 988 pontos registrados acima da tolerância de viabilidade. Seu $f$ final ligeiramente abaixo da referência acompanha um resíduo de igualdade maior que o dos outros métodos. Os vagalumes reduziram a igualdade a cerca de $6.36\times10^{-9}$, com custo de $71\,689$ avaliações. Os quatro pontos finais satisfizeram ambas as restrições dentro de $10^{-4}$ (Tabelas~\ref{tab:q7} e~\ref{tab:r7}).
+
+No corte da Figura~\ref{fig:q7a}, $x_3$ está fixado em $x_3^*$. A reta é a interseção desse plano com a igualdade do problema. A trajetória 3D permite acompanhar também a variação de $x_3$. A Figura~\ref{fig:q7b} compara o erro em $f$ e a redução dos resíduos.
+
+\figdupla{questao_7_nivel}{Corte em $x_3=x_3^*$.}{questao_7_trajetoria_3d}{Trajetórias em três variáveis.}{Corte da função objetivo com fronteiras e trajetórias no espaço de decisão.}{fig:q7a}
+\figdupla{questao_7_convergencia}{Erro no objetivo.}{questao_7_viabilidade}{Maior resíduo de restrição.}{Convergência e viabilidade por iteração no exercício 7.}{fig:q7b}
+
+\section{Exercício 8 -- Objetivo exponencial com igualdade parabólica}
+
+O objetivo é $f(x)=e^{x_1}+e^{x_2}+(x_1-1)^2+(x_2-2)^2$, com $g=-x_1-x_2\leq0$ e $h=x_1^2-x_2=0$. Tomando $t=x_1$ e $x_2=t^2$, a desigualdade é $t(t+1)\geq0$, de modo que $t\in(-\infty,-1]\cup[0,\infty)$. Na parte viável, o objetivo reduzido e sua derivada são
+\begin{align*}
+ \psi(t)&=e^t+e^{t^2}+(t-1)^2+(t^2-2)^2,\\
+ \psi'(t)&=e^t+2(t-1)+2t\bigl(e^{t^2}+2(t^2-2)\bigr).
+\end{align*}
+No ramo $t\geq0$, tem-se $\psi'(0)=-1$ e
+$\psi''(t)=e^t+(2+4t^2)e^{t^2}+12t^2-6$.
+A segunda derivada cresce estritamente nesse ramo, parte de $-3$ e tende a $+\infty$. Portanto, $\psi'$ decresce inicialmente e depois cresce, cruzando zero uma única vez. A bisseção de $\psi'$ em $[0.5;1]$, com 45 reduções, dá $t^*\approx0.75601940$, $x_2^*\approx0.57156534$ e $f^*\approx6.00077079$. No ramo $t\leq-1$, $(t-1)^2\geq4$ e $e^{t^2}\geq e$, logo $\psi(t)\geq4+e>\psi(t^*)$. Dessa forma, o ponto calculado é o mínimo global restrito. O ponto arredondado $(0.732;0.536)$ informado na lista produz $f\approx6.003511$, valor distinto de $5.981$ \cite{borges2026lista}.
+
+BFGS com penalidade exterior usa $r_0=2$, fator 3, até 120 passos internos e 15 etapas. Powell e Newton usam, respectivamente, interior e lagrangeano aumentado, com até 15 etapas externas cada. Esses três métodos e o recozimento partem de $(0.5;0.25)$. Powell, recozimento e abelhas usam $(t,u)=(x_1,10h)$, de modo que $x_2=t^2-u/10$. Os dois métodos estocásticos usam $L^1$ e caixa $[0;1.5]\times[-2.5;2.5]$ nessas coordenadas. O recozimento tem $T_0=0.4$, fator $0.998$, temperatura mínima $10^{-8}$ e limite de $10\,000$ propostas. Encerrou pelo critério térmico. A colônia usa 30 fontes, 600 ciclos e limite de 50 tentativas sem melhora por fonte.
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{3pt}
+\caption{Resultados numéricos do exercício 8.}\label{tab:q8}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Método & $x_1$ & $x_2$ & $f(x)$ & $E_f$ & Iter. & Aval. \\
+\midrule
+Abelhas + $L^1$ & \num{0.7560194} & \num{0.5715653} & \num{6.00077079} & \num{8.88e-16} & \num{600} & \num{36150} \\
+Recozimento + $L^1$ & \num{0.7560313} & \num{0.5715833} & \num{6.00077081} & \num{1.73e-08} & \num{8744} & \num{8745} \\
+Newton + LA & \num{0.7560194} & \num{0.5715654} & \num{6.00077068} & \num{1.17e-07} & \num{13} & \num{1011} \\
+Powell + BI & \num{0.7560124} & \num{0.5715593} & \num{6.00076580} & \num{4.99e-06} & \num{36} & \num{7040} \\
+BFGS + PE & \num{0.7559971} & \num{0.5715730} & \num{6.00072587} & \num{4.49e-05} & \num{384} & \num{22678} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Viabilidade final e no histórico com tolerância de $10^{-4}$ no exercício 8.}\label{tab:r8}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Método & Etapas & $r_h$ & $r_g$ & Restrições violadas & Iterados inviáveis \\
+\midrule
+Abelhas + $L^1$ & 0 & 0 & 0 & 0 & \num{13} \\
+Recozimento + $L^1$ & 0 & \num{1.52e-08} & 0 & 0 & \num{1068} \\
+Newton + LA & \num{5} & \num{1.07e-07} & 0 & 0 & \num{10} \\
+Powell + BI & \num{11} & \num{4.60e-06} & 0 & 0 & \num{30} \\
+BFGS + PE & \num{9} & \num{4.14e-05} & 0 & 0 & \num{264} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Newton usou $1\,011$ avaliações e 13 iterações internas, o menor custo do comparativo. A colônia de abelhas chegou à referência até a precisão de arredondamento no objetivo e registrou resíduo de igualdade nulo na precisão de máquina, ao custo de $36\,150$ avaliações. O recozimento terminou com cerca de $1.73\times10^{-8}$ de erro em $f$, com $8\,745$ avaliações. BFGS exterior apresentou o maior resíduo final de igualdade, $4.14\times10^{-5}$. Os cinco retornos passaram na verificação a $10^{-4}$, e BFGS e recozimento tiveram os maiores números de iterados inviáveis (Tabelas~\ref{tab:q8} e~\ref{tab:r8}). Na Figura~\ref{fig:q8a}, a parábola é a igualdade e a reta é a fronteira da desigualdade. A aproximação à parábola pode ser acompanhada pelo histórico de maior resíduo da Figura~\ref{fig:q8b}.
+
+\figdupla{questao_8_nivel}{Curvas de nível e fronteiras.}{questao_8_convergencia}{Erro no objetivo.}{Geometria e convergência do problema com igualdade parabólica.}{fig:q8a}
+\figsimples{questao_8_viabilidade}{Maior resíduo de restrição por iteração registrada no exercício 8.}{fig:q8b}
+
+\chapter{Conclusões}
+
+Na quadrática do exercício 1, a conjugação das direções e a busca exata levaram ao mínimo global em dois passos. No exercício 2, os passos unitários de Newton aproximaram o mínimo local $(1,1)$ da cúbica. A trajetória converge a esse ponto, enquanto o problema irrestrito em todo o plano tem ínfimo igual a $-\infty$.
+
+Nos experimentos irrestritos, Powell apresentou a melhor relação entre custo e precisão na quadrática bidimensional. Na função de Rosenbrock, DFP exigiu menos avaliações e BFGS obteve a menor norma final do gradiente. Na quadrática tridimensional, a Hessiana constante permitiu a Newton convergir em um passo numérico. As meta-heurísticas desempenharam melhor quando a exploração local complementou a amostragem, como ocorreu com a colônia de abelhas. Seu custo deve ser comparado pelo número de avaliações, pois um ciclo populacional avalia vários candidatos.
+
+Nos problemas restritos, a combinação com lagrangeano aumentado exigiu menos avaliações em cada um dos três exercícios. Todos os 13 resultados atenderam ao critério de viabilidade final de $10^{-4}$, embora os históricos apresentem pontos temporariamente inviáveis. As referências recalculadas foram $5$, $-9/44$ e aproximadamente $6.00077079$. Esse recálculo foi necessário para avaliar a precisão de cada método em relação às funções impressas na lista. As comparações descrevem o comportamento observado sob os pontos iniciais, caixas, tolerâncias e sementes adotados.
+
+\section*{Material computacional}
+O código da Lista 02 está em
+\href{https://github.com/borges12matheus/optimization-algorithms}{\texttt{optimization-algorithms}}
+no GitHub \cite{borges2026github}.
+
+O pacote do relatório inclui \texttt{codigo/LISTA\_02\_OC.ipynb}, as rotinas em \texttt{codigo/src/} e o ambiente especificado por \texttt{pyproject.toml} e \texttt{uv.lock}. Para refazer os experimentos, execute as células em ordem no diretório do notebook. O arquivo \texttt{README.md} na pasta de código contém os comandos de preparação do ambiente.
+
+\postextual
+\bibliography{referencias}
+\end{document}
